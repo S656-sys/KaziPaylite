@@ -64,13 +64,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <footer class="mute" style="margin-top:28px">Questions or problems? Email <a href="mailto:sayimorelinklabs@gmail.com">sayimorelinklabs@gmail.com</a></footer>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 // Paste your project values (Supabase > Project Settings > API). The anon key is safe in the browser
 // only because row-level security is on. Never put the service_role key in this file.
 const SUPABASE_URL = 'https://vstpvapryglhjvyokkef.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_q6cyLX5hXBMNHEQ0NTDR4w_QD3JcLux';
 
+if (typeof supabase === 'undefined') {
+  document.getElementById('auth').hidden = false;
+  document.getElementById('msg').textContent = 'The app could not load. Check your connection and reload the page.';
+  throw new Error('supabase-js failed to load');
+}
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = s => document.querySelector(s);
 let mode = 'in';
@@ -145,9 +150,15 @@ async function loadAccount(user){
 }
 
 async function show(){
-  const { data: { session } } = await sb.auth.getSession();
-  $('#auth').hidden = !!session; $('#account').hidden = !session;
-  if (session) loadAccount(session.user);
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    $('#auth').hidden = !!session; $('#account').hidden = !session;
+    if (session) await loadAccount(session.user);
+  } catch (e) {
+    console.error(e);
+    $('#auth').hidden = false;
+    say('Could not reach the server: ' + (e && e.message ? e.message : e), 1);
+  }
 }
 setMode(new URLSearchParams(location.search).get('ref') ? 'up' : 'in');
 show();
