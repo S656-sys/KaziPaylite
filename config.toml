@@ -1,0 +1,8 @@
+project_id = "vstpvapryglhjvyokkef"
+
+# Paystack calls this function without a user login, so it must not require a JWT.
+# It protects itself with the signature check and a server-side verify call.
+[functions.paystack-webhook]
+verify_jwt = false
+
+# start-deposit keeps the default (JWT required), because only signed-in advertisers call it.
