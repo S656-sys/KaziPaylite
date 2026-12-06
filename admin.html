@@ -30,7 +30,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <section id="main" hidden>
   <div class="card"><div class="row"><span>Platform fees earned</span><b id="margin">KES 0</b></div>
     <p id="msg" class="mute" role="status"></p></div>
-  <h2>Waiting for payment</h2><div id="pay"></div>
+  <h2>Withdrawals to pay</h2><div id="wd"></div>
+  <h2 style="margin-top:20px">Waiting for payment</h2><div id="pay"></div>
   <h2 style="margin-top:20px">Flags and disputes</h2><div id="flags"></div>
   <h2 style="margin-top:20px">Waiting on advertisers</h2><div id="wait"></div>
   <h2 style="margin-top:20px">Recent decisions</h2><div id="done"></div>
@@ -77,6 +78,30 @@ function fill(sel, list, camps, a, r, empty){
   if (!list.length) box.append(el('p', empty, 'mute'));
   list.forEach(s => box.append(row(s, camps[s.campaign_id], a(s), r(s))));
 }
+function renderWd(list){
+  const box = $('#wd'); box.replaceChildren();
+  if (!list.length) box.append(el('p', 'No withdrawals waiting.', 'mute'));
+  list.forEach(w => {
+    const card = el('div', null, 'card'), top = el('div', null, 'row'), l = el('div');
+    l.append(el('div', 'Send ' + kes(w.net) + ' to ' + w.phone),
+      el('div', 'Requested ' + kes(w.amount) + ', M-Pesa fee ' + kes(w.fee) + ' taken from it', 'mute'));
+    top.append(l, el('b', kes(w.net))); card.append(top);
+    const ref = document.createElement('input'); ref.placeholder = 'Payment reference or M-Pesa code';
+    ref.style.marginTop = '10px'; ref.setAttribute('aria-label', 'Payment reference');
+    const paid = el('button', 'Mark paid', 'btn');
+    paid.onclick = async () => {
+      paid.disabled = true;
+      if (await rpc('mark_withdrawal_paid', { p_id: w.id, p_reference: ref.value.trim() })) { say('Marked paid.'); load(); }
+      paid.disabled = false;
+    };
+    const rej = el('button', 'Reject and refund', 'btn ghost');
+    rej.onclick = async () => {
+      const why = prompt('Reason for the earner (optional)'); if (why === null) return;
+      if (await rpc('reject_withdrawal', { p_id: w.id, p_note: why })) { say('Rejected and refunded.'); load(); }
+    };
+    card.append(ref, paid, rej); box.append(card);
+  });
+}
 function renderPay(drafts, us){
   const box = $('#pay'); box.replaceChildren();
   if (!drafts.length) box.append(el('p', 'No campaigns waiting for payment.', 'mute'));
@@ -111,6 +136,8 @@ async function load(){
   const uids = [...new Set((drafts || []).map(d => d.advertiser_id))];
   const { data: us } = uids.length ? await sb.from('users').select('id,full_name,mpesa_phone').in('id', uids) : { data: [] };
   renderPay(drafts || [], us || []);
+  const { data: wds } = await sb.from('withdrawals').select('*').eq('status', 'pending').order('created_at');
+  renderWd(wds || []);
   const all = subs || [];
   fill('#flags', all.filter(s => s.status === 'flagged' || s.status === 'disputed'), camps, () => true, () => true, 'No flags or disputes open.');
   fill('#wait', all.filter(s => s.status === 'pending'), camps, () => true, () => true, 'Nothing waiting.');
