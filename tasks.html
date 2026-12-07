@@ -20,13 +20,16 @@ input{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--li
 .mute{color:var(--mute);font-size:13px}.row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 a{color:var(--gold)}[hidden]{display:none!important}.top{display:flex;gap:16px;margin:0 0 16px;flex-wrap:wrap}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.top a{color:var(--ink);text-decoration:none;font-size:14px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.top a:hover{border-color:var(--gold);color:var(--gold)}
+.top{gap:8px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>KaziPay</h1>
-<nav class="top"><a href="index.html">Account</a><a href="tasks.html">Earn</a><a href="advertiser.html">Advertise</a><a href="guide.html">Guide</a></nav>
-<section id="gate" class="card" hidden>Please <a href="index.html">sign in</a> to see tasks.</section>
+<nav class="top"><a href="index.html">Home</a><a href="account.html">Account</a><a href="tasks.html">Earn</a><a href="advertiser.html">Advertise</a><a href="guide.html">Guide</a></nav>
+<section id="gate" class="card" hidden>Please <a href="account.html">sign in</a> to see tasks.</section>
 <section id="main" hidden>
   <div class="card"><div class="row"><span>Wallet balance</span><b id="bal">KES 0</b></div>
     <p id="msg" class="mute" role="status"></p></div>
