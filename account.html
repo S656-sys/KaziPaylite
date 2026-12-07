@@ -43,8 +43,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <label for="role">I want to</label>
     <select id="role"><option value="earner">Earn from tasks</option><option value="advertiser">Advertise</option><option value="both">Do both</option></select></div>
   <label for="pw">Password (8+ characters)</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="up"><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="agree" type="checkbox" style="width:auto"> I agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a></label></div>
   <button class="btn" id="go">Sign in</button>
   <p id="msg" class="mute" role="status"></p>
+  <div id="resend" hidden><button class="btn ghost" id="rs" type="button">Resend confirmation email</button></div>
   <p class="mute">Need help? Email <a href="mailto:sayimorelinklabs@gmail.com">sayimorelinklabs@gmail.com</a></p>
 </section>
 
@@ -64,7 +66,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <p id="advLink" hidden><a href="advertiser.html">Create a campaign</a></p>
   <button class="btn ghost" id="out">Sign out</button>
 </section>
-<footer class="mute" style="margin-top:28px">Questions or problems? Email <a href="mailto:sayimorelinklabs@gmail.com">sayimorelinklabs@gmail.com</a></footer>
+<footer class="mute" style="margin-top:28px">Questions or problems? Email <a href="mailto:sayimorelinklabs@gmail.com">sayimorelinklabs@gmail.com</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
@@ -94,16 +96,28 @@ function setMode(m){
 }
 $('#tIn').onclick = () => setMode('in'); $('#tUp').onclick = () => setMode('up');
 
+let pendingEmail = '';
+function showResend(email){ pendingEmail = email; $('#resend').hidden = false; }
+$('#rs').onclick = async () => {
+  const { error } = await sb.auth.resend({ type: 'signup', email: pendingEmail, options: { emailRedirectTo: location.origin + location.pathname } });
+  say(error ? 'Please wait a minute and try again.' : 'Sent again. Check your inbox and your spam folder.', !!error);
+};
+
 $('#go').onclick = async () => {
   const email = $('#email').value.trim(), password = $('#pw').value;
   if (!/^\S+@\S+\.\S+$/.test(email)) return say('Enter a valid email address.', 1);
   if (password.length < 8) return say('Password needs at least 8 characters.', 1);
   if (mode === 'in') {
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    return error ? say('Wrong email or password.', 1) : show();
+    if (error) {
+      if (/confirm/i.test(error.message)) { showResend(email); return say('Please confirm your email first. Open the link we sent you, or resend it below.', 1); }
+      return say('Wrong email or password.', 1);
+    }
+    return show();
   }
   const full_name = $('#name').value.trim(), phone = $('#phone').value;
   if (!full_name) return say('Enter your full name.', 1);
+  if (!$('#agree').checked) return say('Please agree to the Terms and Privacy Policy.', 1);
   const ref = new URLSearchParams(location.search).get('ref') || '';
   const { error } = await sb.auth.signUp({
     email, password,
@@ -115,8 +129,9 @@ $('#go').onclick = async () => {
       ? 'Check your M-Pesa number. It must be a valid Kenyan number that is not already registered.'
       : error.message, 1);
   }
-  say('Account created. Check your email to confirm, then sign in.');
   setMode('in');
+  say('Account created. We sent a confirmation link to ' + email + '. Open it, then sign in. Check your spam or junk folder too.');
+  showResend(email);
 };
 
 $('#out').onclick = async () => { await sb.auth.signOut(); show(); };
