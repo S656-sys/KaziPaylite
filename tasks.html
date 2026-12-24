@@ -25,12 +25,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .top a{color:var(--ink);text-decoration:none;font-size:14px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .top a:hover{border-color:var(--gold);color:var(--gold)}
 .top{gap:8px}
+.top a{display:inline-flex;align-items:center;gap:6px;transition:transform .2s,border-color .2s}.top a:hover{transform:translateY(-2px)}.top svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.btn{transition:transform .2s}.btn:hover{transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>KaziPay</h1>
-<nav class="top"><a href="index.html">Home</a><a href="account.html">Account</a><a href="tasks.html">Earn</a><a href="advertiser.html">Advertise</a><a href="guide.html">Guide</a></nav>
+<nav class="top"><a href="index.html"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-home"/></svg>Home</a><a href="account.html"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-user"/></svg>Account</a><a href="tasks.html"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-earn"/></svg>Earn</a><a href="advertiser.html"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-ads"/></svg>Advertise</a><a href="guide.html"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-book"/></svg>Guide</a></nav>
 <section id="gate" class="card" hidden>Please <a href="account.html">sign in</a> to see tasks.</section>
 <section id="main" hidden>
   <div class="card"><div class="row"><span>Wallet balance</span><b id="bal">KES 0</b></div>
