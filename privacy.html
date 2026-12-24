@@ -36,12 +36,14 @@ p,li{color:var(--ink)}li{margin:6px 0}ul{padding-left:20px}
 .top a:hover{border-color:var(--gold);color:var(--gold)}
 .ph{background:rgba(201,162,75,.25);border-radius:4px;padding:0 4px}
 footer{margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
+.top a{display:inline-flex;align-items:center;gap:6px;transition:transform .2s,border-color .2s}.top a:hover{transform:translateY(-2px)}.top svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.btn{transition:transform .2s}.btn:hover{transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>KaziPay</h1>
-<nav class="top"><a href="index.html">Home</a><a href="account.html">Account</a><a href="tasks.html">Earn</a><a href="advertiser.html">Advertise</a><a href="guide.html">Guide</a></nav>
+<nav class="top"><a href="index.html"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-home"/></svg>Home</a><a href="account.html"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-user"/></svg>Account</a><a href="tasks.html"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-earn"/></svg>Earn</a><a href="advertiser.html"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-ads"/></svg>Advertise</a><a href="guide.html"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-book"/></svg>Guide</a></nav>
 <h2 style="font-size:30px;margin:0 0 4px;color:inherit">Privacy Policy</h2>
 <p class="mute">Last updated: 8 December 2026</p>
 <p>This policy explains what personal information KaziPay collects, why, who can see it, and the choices you have. KaziPay is operated by <span class="ph">[registered business name]</span>, Nairobi, Kenya. We act as the data controller under the Kenya Data Protection Act, 2019.</p>
