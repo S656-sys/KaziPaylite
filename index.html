@@ -81,6 +81,48 @@ details p{margin:10px 0 0;color:var(--mute)}
 footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media (max-width:560px){header{flex-direction:column;align-items:flex-start}nav{gap:8px}nav a.l,nav .btn.sm{padding:8px 12px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* icons, motion and polish */
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px var(--glow)}
+nav a.l{display:inline-flex;align-items:center;gap:7px;transition:transform .2s,border-color .2s,color .2s}
+nav a.l:hover{transform:translateY(-2px)}
+.floaters{display:flex;justify-content:center;gap:16px;margin-top:38px;position:relative}
+.tile{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.tile .ic{width:30px;height:30px;stroke-width:1.8}
+.tile.wa{background:#25d366}.tile.tg{background:#229ed9}.tile.tt{background:#111;border:1px solid #3a3a3a}
+.tile.ig{background:linear-gradient(45deg,#f09433,#dc2743 55%,#bc1888)}
+.floaters .tile{animation:floaty 5s ease-in-out infinite}
+.floaters .tile:nth-child(2){animation-delay:.5s}.floaters .tile:nth-child(3){animation-delay:1s}.floaters .tile:nth-child(4){animation-delay:1.5s}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes slide{to{transform:translateX(-50%)}}
+.hero::before{animation:pulse 6s ease-in-out infinite}
+.hero .eyebrow,.hero h1,.hero .lead,.hero .cta,.hero .floaters{animation:rise .8s both}
+.hero h1{animation-delay:.1s}.hero .lead{animation-delay:.2s}.hero .cta{animation-delay:.3s}.hero .floaters{animation-delay:.45s}
+.stats .ic.big{width:26px;height:26px;color:var(--gold);margin:0 auto 6px;display:block}
+.stats div{transition:background .25s}.stats div:hover{background:var(--panel)}
+.ticker{overflow:hidden;border-block:1px solid var(--line);margin:-24px 0 36px;padding:14px 0;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;gap:34px;width:max-content;animation:slide 32s linear infinite}
+.track .dup{display:flex;gap:34px}
+.ticker:hover .track{animation-play-state:paused}
+.tk{display:inline-flex;align-items:center;gap:9px;color:var(--mute);white-space:nowrap;font-size:15px}
+.tk .ic{color:var(--gold)}
+.plats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.plat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:8px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.plat:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 16px 36px var(--glow)}
+.plat b{font:700 19px Fraunces,Georgia,serif}.plat span:last-child{color:var(--mute);font-size:14px}
+.cardic{width:30px;height:30px;color:var(--gold);margin-bottom:10px}
+.card,.stats{transition:transform .25s,border-color .25s}
+.trust .card:hover,.two .card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.soc{display:flex;gap:10px}
+.sb{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;transition:transform .2s}
+.sb:hover{transform:translateY(-3px) scale(1.06)}.sb.wa{background:#25d366}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.track{flex-wrap:wrap;width:auto}.track .dup{display:none}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9392783644765958"
      crossorigin="anonymous"></script>
@@ -90,11 +132,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--mute);fo
 <header>
   <a class="logo" href="#top">KaziPay</a>
   <nav aria-label="Main">
-    <a class="l" href="#how">How it works</a>
-    <a class="l" href="#community">Community</a>
-    <a class="l" href="#faq">FAQ</a>
-    <a class="l" href="guide.html">Guide</a>
-    <a class="btn sm" href="account.html">Sign in</a>
+    <a class="l" href="#how"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-list"/></svg>How it works</a>
+    <a class="l" href="#community"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-whatsapp"/></svg>Community</a>
+    <a class="l" href="#faq"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-help"/></svg>FAQ</a>
+    <a class="l" href="guide.html"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-book"/></svg>Guide</a>
+    <a class="btn sm" href="account.html"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-user"/></svg>Sign in</a>
   </nav>
 </header>
 
@@ -104,17 +146,34 @@ footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--mute);fo
   <h1>Earn from small tasks.<br><em>Promote with real people.</em></h1>
   <p class="lead">KaziPay connects advertisers who need real follows, joins and shares with people in Kenya who want to get paid for doing them. Every task is checked with evidence before anyone is paid.</p>
   <div class="cta">
-    <a class="btn" href="account.html#signup">Start earning</a>
-    <a class="btn ghost" href="account.html#signup">Advertise with us</a>
+    <a class="btn" href="account.html#signup"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-earn"/></svg> Start earning</a>
+    <a class="btn ghost" href="account.html#signup"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-ads"/></svg> Advertise with us</a>
+  </div>
+  <div class="floaters" aria-hidden="true">
+    <span class="tile wa"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-whatsapp"/></svg></span><span class="tile tg"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-telegram"/></svg></span><span class="tile ig"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-instagram"/></svg></span><span class="tile tt"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-tiktok"/></svg></span>
   </div>
 </div>
 
 <div class="stats" aria-label="Key facts">
-  <div><b>From KES 0.25</b><span>per task for earners</span></div>
-  <div><b>KES 50</b><span>minimum withdrawal</span></div>
-  <div><b>48 hours</b><span>then tasks approve automatically</span></div>
-  <div><b>Evidence</b><span>screenshot proof on every task</span></div>
+  <div><svg class="ic big" aria-hidden="true"><use href="icons.svg#i-earn"/></svg><b>From KES 0.25</b><span>per task for earners</span></div>
+  <div><svg class="ic big" aria-hidden="true"><use href="icons.svg#i-wallet"/></svg><b>KES 50</b><span>minimum withdrawal</span></div>
+  <div><svg class="ic big" aria-hidden="true"><use href="icons.svg#i-clock"/></svg><b>48 hours</b><span>then tasks approve automatically</span></div>
+  <div><svg class="ic big" aria-hidden="true"><use href="icons.svg#i-scan"/></svg><b>Evidence</b><span>screenshot proof on every task</span></div>
 </div>
+
+<div class="ticker" aria-label="Examples of tasks"><div class="track"><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-whatsapp"/></svg>Join a WhatsApp channel</span><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-instagram"/></svg>Follow on Instagram</span><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-telegram"/></svg>Join a Telegram channel</span><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-tiktok"/></svg>Follow on TikTok</span><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-whatsapp"/></svg>Post or view a status</span><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-phone"/></svg>Install an app</span><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-instagram"/></svg>Share a post</span><span aria-hidden="true" class="dup"><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-whatsapp"/></svg>Join a WhatsApp channel</span><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-instagram"/></svg>Follow on Instagram</span><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-telegram"/></svg>Join a Telegram channel</span><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-tiktok"/></svg>Follow on TikTok</span><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-whatsapp"/></svg>Post or view a status</span><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-phone"/></svg>Install an app</span><span class="tk"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-instagram"/></svg>Share a post</span></span></div></div>
+
+<section id="platforms">
+  <div class="kicker">Where tasks happen</div>
+  <h2>The apps your customers already use</h2>
+  <p class="sub">Pick tasks on the platforms you have a profile on. Advertisers get real activity where it counts.</p>
+  <div class="plats">
+    <div class="plat"><span class="tile wa"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-whatsapp"/></svg></span><b>WhatsApp</b><span>Join channels, post or view statuses</span></div>
+    <div class="plat"><span class="tile tg"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-telegram"/></svg></span><b>Telegram</b><span>Join channels</span></div>
+    <div class="plat"><span class="tile ig"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-instagram"/></svg></span><b>Instagram</b><span>Follow accounts, share posts</span></div>
+    <div class="plat"><span class="tile tt"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-tiktok"/></svg></span><b>TikTok</b><span>Follow accounts, share videos</span></div>
+  </div>
+</section>
 
 <section id="how">
   <div class="kicker">How it works</div>
@@ -147,10 +206,10 @@ footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--mute);fo
   <h2>Why people can trust it</h2>
   <p class="sub">Small tasks only work when both sides can count on the rules.</p>
   <div class="trust">
-    <div class="card"><h3>Proof on every task</h3><p>Earners send a screenshot. Advertisers look at it before approving.</p></div>
-    <div class="card"><h3>Nobody gets stuck</h3><p>If an advertiser doesn’t respond in 48 hours, the task is approved automatically.</p></div>
-    <div class="card"><h3>Disputes are heard</h3><p>Think a rejection is wrong? Dispute it and our admin makes the final call.</p></div>
-    <div class="card"><h3>One person, one account</h3><p>Each M-Pesa number gets one account, which keeps fake accounts out.</p></div>
+    <div class="card"><svg class="ic cardic" aria-hidden="true"><use href="icons.svg#i-scan"/></svg><h3>Proof on every task</h3><p>Earners send a screenshot. Advertisers look at it before approving.</p></div>
+    <div class="card"><svg class="ic cardic" aria-hidden="true"><use href="icons.svg#i-clock"/></svg><h3>Nobody gets stuck</h3><p>If an advertiser doesn’t respond in 48 hours, the task is approved automatically.</p></div>
+    <div class="card"><svg class="ic cardic" aria-hidden="true"><use href="icons.svg#i-shield"/></svg><h3>Disputes are heard</h3><p>Think a rejection is wrong? Dispute it and our admin makes the final call.</p></div>
+    <div class="card"><svg class="ic cardic" aria-hidden="true"><use href="icons.svg#i-user"/></svg><h3>One person, one account</h3><p>Each M-Pesa number gets one account, which keeps fake accounts out.</p></div>
   </div>
 </section>
 
@@ -171,7 +230,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--mute);fo
     <div class="kicker">Community</div>
     <h2>Join the KaziPay community</h2>
     <p class="sub">Follow our WhatsApp channel for updates, tips and news from KaziPay.</p>
-    <a class="btn" href="https://whatsapp.com/channel/0029Vb6rRIc6hENyl5Bbyu3e" target="_blank" rel="noopener noreferrer">Join on WhatsApp</a>
+    <a class="btn" href="https://whatsapp.com/channel/0029Vb6rRIc6hENyl5Bbyu3e" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-whatsapp"/></svg> Join on WhatsApp</a>
   </div>
 </section>
 
@@ -190,15 +249,26 @@ footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--mute);fo
 <div class="final">
   <h2>Ready to start?</h2>
   <p class="sub" style="margin:10px auto 22px">Create a free account in a minute.</p>
-  <a class="btn" href="account.html#signup">Create your account</a>
+  <a class="btn" href="account.html#signup">Create your account <svg class="ic" aria-hidden="true"><use href="icons.svg#i-arrow"/></svg></a>
   <a class="btn ghost" href="https://whatsapp.com/channel/0029Vb6rRIc6hENyl5Bbyu3e" target="_blank" rel="noopener noreferrer">Join our WhatsApp channel</a>
 </div>
 </main>
 
 <footer>
   <span>© KaziPay</span>
+  <span class="soc"><a class="sb wa" href="https://whatsapp.com/channel/0029Vb6rRIc6hENyl5Bbyu3e" target="_blank" rel="noopener noreferrer" aria-label="KaziPay on WhatsApp"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-whatsapp"/></svg></a></span>
   <span><a href="guide.html">Guide</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="account.html">Sign in</a> · <a href="https://whatsapp.com/channel/0029Vb6rRIc6hENyl5Bbyu3e" target="_blank" rel="noopener noreferrer">WhatsApp channel</a> · <a href="mailto:sayimorelinklabs@gmail.com">Contact</a></span>
 </footer>
 </div>
+<script>
+(function () {
+  var els = document.querySelectorAll('section, .stats, .final, .ticker');
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  els.forEach(function (el) { el.classList.add('reveal'); io.observe(el); });
+})();
+</script>
 </body>
 </html>
