@@ -27,6 +27,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .top{gap:8px}
 .top a{display:inline-flex;align-items:center;gap:6px;transition:transform .2s,border-color .2s}.top a:hover{transform:translateY(-2px)}.top svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.btn{transition:transform .2s}.btn:hover{transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 18px}
+.ptile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.ptile:hover{transform:translateY(-3px);border-color:var(--gold)}
+.ptile.on{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.ptile b{font-size:15px}.ptile .cnt{color:var(--mute);font-size:13px}.ptile .lk{color:var(--gold);font-size:12px}
+.tl{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-width:46px;height:46px;padding:0 10px;border-radius:14px;color:#fff}
+.tl .ic{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tl.wa{background:#25d366}.tl.tg{background:#229ed9}.tl.tt{background:#111;border:1px solid #3a3a3a}
+.tl.ig{background:linear-gradient(45deg,#f09433,#dc2743 55%,#bc1888)}.tl.ot{background:var(--gold)}.tl.ot .ic{stroke:#14110c}
+.gh{margin:6px 0 10px;font-family:Fraunces,Georgia,serif}
 </style>
 </head>
 <body>
@@ -37,13 +48,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <section id="main" hidden>
   <div class="card"><div class="row"><span>Wallet balance</span><b id="bal">KES 0</b></div>
     <p id="msg" class="mute" role="status"></p></div>
-  <div class="card"><h2 style="font-size:18px">Withdraw to M-Pesa</h2>
+  <details class="card"><summary style="cursor:pointer"><b>Withdraw to M-Pesa</b></summary>
     <p class="mute">Minimum KES 50. The M-Pesa transfer fee (KES 20 up to KES 1,500) comes out of your withdrawal. We send payouts by hand to your registered M-Pesa number.</p>
     <input id="wdamt" type="number" min="50" step="1" placeholder="Amount in whole shillings" aria-label="Withdrawal amount">
     <p class="mute" id="wdcalc"></p>
     <button class="btn" id="wdgo">Request withdrawal</button>
-    <div id="wdlist"></div></div>
-  <h2>Tasks</h2><div id="tasks"></div>
+    <div id="wdlist"></div></details>
+  <h2>Choose a platform</h2>
+  <div class="ptiles" id="plat"></div>
+  <div id="tasks"></div>
   <h2 style="margin-top:20px">My submissions</h2><div id="mine"></div>
 </section>
 <footer class="mute" style="margin-top:28px">Questions or problems? Email <a href="mailto:sayimorelinklabs@gmail.com">sayimorelinklabs@gmail.com</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></footer>
@@ -114,32 +127,56 @@ async function loadWd(){
     box.append(r);
   });
 }
-async function load(){
-  const [{ data: cs }, { data: mine }, { data: hs }, { data: w }] = await Promise.all([
-    sb.from('campaigns').select('*').eq('status', 'live').order('created_at', { ascending: false }),
-    sb.from('submissions').select('*, campaigns(title,type,price)').eq('worker_id', me.id).order('created_at', { ascending: false }),
-    sb.from('handles').select('kind').eq('user_id', me.id),
-    sb.from('wallet').select('balance').maybeSingle()
-  ]);
-  $('#bal').textContent = kes(w?.balance || 0);
-  loadWd();
-  const have = new Set((hs || []).map(h => h.kind)), done = new Set((mine || []).map(s => s.campaign_id));
+const GROUPS = [
+  { id: 'whatsapp', name: 'WhatsApp', icons: ['whatsapp'], cls: 'wa', types: ['join_whatsapp', 'status_post', 'status_view'], need: ['whatsapp'] },
+  { id: 'telegram', name: 'Telegram', icons: ['telegram'], cls: 'tg', types: ['join_telegram'], need: ['telegram'] },
+  { id: 'social', name: 'Instagram & TikTok', icons: ['instagram', 'tiktok'], cls: 'ig', types: ['follow', 'share'], need: ['instagram', 'tiktok'] },
+  { id: 'other', name: 'Apps & surveys', icons: ['phone'], cls: 'ot', types: ['install', 'survey'], need: [] }
+];
+const PLAT = { whatsapp: 'WhatsApp', telegram: 'Telegram', instagram: 'Instagram', tiktok: 'TikTok' };
+const svg = n => '<svg class="ic" aria-hidden="true"><use href="icons.svg#i-' + n + '"/></svg>';
+let selected = null, last = { open: [], have: new Set() };
+function needOf(c){ return (c.platform === 'instagram' || c.platform === 'tiktok') ? [c.platform] : NEED[c.type]; }
+function labelOf(c){
+  if (c.platform === 'instagram') return 'Instagram handle';
+  if (c.platform === 'tiktok') return 'TikTok handle';
+  return LABEL[NEED[c.type][0]];
+}
+function renderTiles(open, have){
+  const box = $('#plat'); box.replaceChildren();
+  GROUPS.forEach(g => {
+    const n = open.filter(c => g.types.includes(c.type)).length;
+    const locked = g.need.length > 0 && !g.need.some(k => have.has(k));
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ptile' + (selected === g.id ? ' on' : '');
+    b.setAttribute('aria-pressed', selected === g.id ? 'true' : 'false');
+    b.innerHTML = '<span class="tl ' + g.cls + '">' + g.icons.map(svg).join('') + '</span><b>' + g.name + '</b><span class="cnt">' +
+      n + (n === 1 ? ' task' : ' tasks') + '</span>' + (locked ? '<span class="lk">Add your profile to unlock</span>' : '');
+    b.onclick = () => { selected = g.id; paintTasks(); };
+    box.append(b);
+  });
+}
+function paintTasks(){
+  const { open, have } = last;
+  renderTiles(open, have);
+  const g = GROUPS.find(x => x.id === selected) || GROUPS[0];
+  const shown = open.filter(c => g.types.includes(c.type));
   const box = $('#tasks'); box.replaceChildren();
-  const open = (cs || []).filter(c => c.advertiser_id !== me.id && !done.has(c.id) && c.done < c.quantity);
-  if (!open.length) box.append(el('p', 'No tasks right now. Check back soon.', 'mute'));
-  open.forEach(c => {
+  box.append(el('h3', g.name + ' tasks', 'gh'));
+  if (!shown.length) box.append(el('p', 'No ' + g.name + ' tasks right now. Check back soon.', 'mute'));
+  shown.forEach(c => {
     const card = el('div', null, 'card'), top = el('div', null, 'row'), l = el('div');
-    l.append(el('div', TYPES[c.type], 'mute'), el('div', c.title));
+    l.append(el('div', TYPES[c.type] + (PLAT[c.platform] && c.type !== 'join_whatsapp' && g.id === 'social' ? ' · ' + PLAT[c.platform] : ''), 'mute'), el('div', c.title));
     top.append(l, el('b', kes(c.price)));
     card.append(top, el('div', (c.quantity - c.done) + ' spots left', 'mute'));
     if (c.target_url && /^https?:\/\//.test(c.target_url)) {
       const a = el('a', 'Open the link'); a.href = c.target_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       const p = el('div'); p.append(a); card.append(p);
     }
-    const need = NEED[c.type];
+    const need = needOf(c);
     if (need.length && !need.some(k => have.has(k))) {
-      const p = el('p', null, 'mute'); p.append('Add your ' + LABEL[need[0]] + ' in ');
-      const a = el('a', 'Account'); a.href = 'index.html'; p.append(a, ' to unlock this task.'); card.append(p);
+      const p = el('p', null, 'mute'); p.append('Add your ' + labelOf(c) + ' in ');
+      const a = el('a', 'Account'); a.href = 'account.html'; p.append(a, ' to unlock this task.'); card.append(p);
     } else {
       const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/png,image/jpeg,image/webp';
       f.setAttribute('aria-label', 'Screenshot evidence'); f.style.marginTop = '10px';
@@ -150,6 +187,21 @@ async function load(){
     }
     box.append(card);
   });
+}
+async function load(){
+  const [{ data: cs }, { data: mine }, { data: hs }, { data: w }] = await Promise.all([
+    sb.from('campaigns').select('*').eq('status', 'live').order('created_at', { ascending: false }),
+    sb.from('submissions').select('*, campaigns(title,type,price)').eq('worker_id', me.id).order('created_at', { ascending: false }),
+    sb.from('handles').select('kind').eq('user_id', me.id),
+    sb.from('wallet').select('balance').maybeSingle()
+  ]);
+  $('#bal').textContent = kes(w?.balance || 0);
+  loadWd();
+  const have = new Set((hs || []).map(h => h.kind)), done = new Set((mine || []).map(s => s.campaign_id));
+  const open = (cs || []).filter(c => c.advertiser_id !== me.id && !done.has(c.id) && c.done < c.quantity);
+  last = { open, have };
+  if (!selected) selected = (GROUPS.find(x => open.some(c => x.types.includes(c.type))) || GROUPS[0]).id;
+  paintTasks();
   const m = $('#mine'); m.replaceChildren();
   if (!mine?.length) m.append(el('p', 'Nothing yet.', 'mute'));
   (mine || []).forEach(s => {
