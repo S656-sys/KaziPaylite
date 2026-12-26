@@ -135,7 +135,9 @@ const GROUPS = [
 ];
 const PLAT = { whatsapp: 'WhatsApp', telegram: 'Telegram', instagram: 'Instagram', tiktok: 'TikTok' };
 const svg = n => '<svg class="ic" aria-hidden="true"><use href="icons.svg#i-' + n + '"/></svg>';
-let selected = null, last = { open: [], have: new Set() };
+const fromLink = location.hash.slice(1);
+let selected = GROUPS.some(g => g.id === fromLink) ? fromLink : null, last = { open: [], have: new Set() };
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (GROUPS.some(g => g.id === h)) { selected = h; paintTasks(); } });
 function needOf(c){ return (c.platform === 'instagram' || c.platform === 'tiktok') ? [c.platform] : NEED[c.type]; }
 function labelOf(c){
   if (c.platform === 'instagram') return 'Instagram handle';
