@@ -31,6 +31,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .top{gap:8px}
 .top a{display:inline-flex;align-items:center;gap:6px;transition:transform .2s,border-color .2s}.top a:hover{transform:translateY(-2px)}.top svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.btn{transition:transform .2s}.btn:hover{transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 18px}
+.ptile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.ptile:hover{transform:translateY(-3px);border-color:var(--gold)}
+.ptile.on{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.ptile b{font-size:15px}.ptile .cnt{color:var(--mute);font-size:13px}.ptile .lk{color:var(--gold);font-size:12px}
+.tl{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-width:46px;height:46px;padding:0 10px;border-radius:14px;color:#fff}
+.tl .ic{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tl.wa{background:#25d366}.tl.tg{background:#229ed9}.tl.tt{background:#111;border:1px solid #3a3a3a}
+.tl.ig{background:linear-gradient(45deg,#f09433,#dc2743 55%,#bc1888)}.tl.ot{background:var(--gold)}.tl.ot .ic{stroke:#14110c}
+.gh{margin:6px 0 10px;font-family:Fraunces,Georgia,serif}
 </style>
 </head>
 <body>
@@ -43,7 +54,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <section id="main" hidden>
   <div class="card">
     <h2>New campaign</h2>
-    <label for="type">Task type</label><select id="type"></select>
+    <label id="plbl">Where do you want to advertise?</label>
+    <div class="ptiles" id="pgrid" role="group" aria-labelledby="plbl"></div>
+    <label for="type">Task</label><select id="type"></select>
     <label for="title">What should people do?</label><input id="title" placeholder="e.g. Follow @mybrand on Instagram" maxlength="160">
     <label for="url">Link (optional)</label><input id="url" type="url" placeholder="https://">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -87,7 +100,30 @@ function say(t, bad){ const m = $('#msg'); m.textContent = t; m.style.color = ba
 function total(){ const q = +$('#qty').value || 0, p = +$('#price').value || 0; return { work: q*p, tot: Math.ceil(q * Math.round(p * 100) * 125 / 10000), q, p }; }
 function sums(){ const s = total(); $('#sWork').textContent = kes(s.work); $('#sFee').textContent = kes(s.tot - s.work); $('#sTot').textContent = kes(s.tot); }
 ['#qty','#price'].forEach(id => $(id).addEventListener('input', sums));
-Object.entries(TYPES).forEach(([v, l]) => $('#type').append(new Option(l, v)));
+const PLATS = [
+  { id: 'whatsapp',  name: 'WhatsApp',       icon: 'whatsapp',  cls: 'wa', types: ['join_whatsapp', 'status_post', 'status_view'], hint: 'e.g. Join our WhatsApp channel' },
+  { id: 'telegram',  name: 'Telegram',       icon: 'telegram',  cls: 'tg', types: ['join_telegram'], hint: 'e.g. Join our Telegram channel' },
+  { id: 'instagram', name: 'Instagram',      icon: 'instagram', cls: 'ig', types: ['follow', 'share'], hint: 'e.g. Follow @mybrand on Instagram' },
+  { id: 'tiktok',    name: 'TikTok',         icon: 'tiktok',    cls: 'tt', types: ['follow', 'share'], hint: 'e.g. Follow @mybrand on TikTok' },
+  { id: 'other',     name: 'Apps & surveys', icon: 'phone',     cls: 'ot', types: ['install', 'survey'], hint: 'e.g. Install our app and open it once' }
+];
+let platform = 'whatsapp';
+function fillTypes(){
+  const sel = $('#type'); sel.replaceChildren();
+  PLATS.find(p => p.id === platform).types.forEach(v => sel.append(new Option(TYPES[v], v)));
+  $('#title').placeholder = PLATS.find(p => p.id === platform).hint;
+}
+function paintPlats(){
+  const box = $('#pgrid'); box.replaceChildren();
+  PLATS.forEach(p => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ptile' + (platform === p.id ? ' on' : '');
+    b.setAttribute('aria-pressed', platform === p.id ? 'true' : 'false');
+    b.innerHTML = '<span class="tl ' + p.cls + '"><svg class="ic" aria-hidden="true"><use href="icons.svg#i-' + p.icon + '"/></svg></span><b>' + p.name + '</b>';
+    b.onclick = () => { platform = p.id; paintPlats(); fillTypes(); };
+    box.append(b);
+  });
+}
+paintPlats(); fillTypes();
 
 async function errText(error){
   try { const b = await error.context.json(); if (b.error) return b.error; } catch (_) {}
@@ -102,7 +138,7 @@ $('#create').onclick = async () => {
   if (method === 'wallet' && balance < s.tot) return say('Your earnings are ' + kes(balance) + '. You need ' + kes(s.tot) + '.', 1);
   $('#create').disabled = true;
   const { data: c, error } = await sb.from('campaigns').insert({
-    advertiser_id: me.id, type: $('#type').value, title, target_url: $('#url').value.trim() || null, quantity: s.q, price: s.p
+    advertiser_id: me.id, platform, type: $('#type').value, title, target_url: $('#url').value.trim() || null, quantity: s.q, price: s.p
   }).select().single();
   $('#create').disabled = false;
   if (error) return say('Could not create the campaign: ' + error.message, 1);
@@ -196,7 +232,7 @@ async function load(){
     const d = document.createElement('div'); d.className = 'card';
     const top = document.createElement('div'); top.className = 'row';
     const l = document.createElement('div');
-    const t = document.createElement('div'); t.className = 'mute'; t.textContent = TYPES[c.type];
+    const t = document.createElement('div'); t.className = 'mute'; t.textContent = TYPES[c.type] + (c.platform && c.platform !== 'other' ? ' · ' + PLATS.find(p => p.id === c.platform).name : '');
     const n = document.createElement('div'); n.textContent = c.title;
     l.append(t, n);
     const st = document.createElement('b'); st.textContent = c.status === 'draft' ? 'Not funded' : c.status;
